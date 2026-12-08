@@ -442,6 +442,11 @@ PrefabInstance:
       objectReference: {fileID: 244505892}
     - target: {fileID: 2808410049059023866, guid: 0267a1d338db2bf4c9625e450bbaaad0,
         type: 3}
+      propertyPath: m_SessionType
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2808410049059023866, guid: 0267a1d338db2bf4c9625e450bbaaad0,
+        type: 3}
       propertyPath: m_LocalTransport
       value: 
       objectReference: {fileID: 0}
@@ -864,7 +869,7 @@ PrefabInstance:
     - target: {fileID: 543428609926267499, guid: 3967f87296c892e40b57e37bc8601550,
         type: 3}
       propertyPath: ConnectionData.Address
-      value: 127.0.0.1
+      value: 192.168.1.100
       objectReference: {fileID: 0}
     - target: {fileID: 4145292139985048678, guid: 3967f87296c892e40b57e37bc8601550,
         type: 3}
