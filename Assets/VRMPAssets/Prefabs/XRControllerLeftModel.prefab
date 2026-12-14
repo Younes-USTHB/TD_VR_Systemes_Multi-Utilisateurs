@@ -43,7 +43,6 @@ GameObject:
   - component: {fileID: 5427584360111450749}
   - component: {fileID: 1249255137577508762}
   - component: {fileID: 2021686977069761549}
-  - component: {fileID: 272247732771596147}
   m_Layer: 0
   m_Name: ControllerCombined
   m_TagString: Untagged
@@ -116,15 +115,3 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &272247732771596147
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8029844072111727148}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 38f25601a5df5c4408328447395e13ea, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
