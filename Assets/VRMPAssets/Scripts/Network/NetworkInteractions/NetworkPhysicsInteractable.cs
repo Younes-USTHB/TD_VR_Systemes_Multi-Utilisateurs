@@ -352,7 +352,7 @@ namespace XRMultiplayer
             }
 
             RelinquishOwnershipAfterTime();
-            NetworkObject.ChangeOwnership(NetworkManager.Singleton.LocalClientId);
+            ChangeOwnershipSafe(NetworkManager.Singleton.LocalClientId); // correctif TP : passe par le serveur en client-serveur
             if (checkOwnershipRoutine != null) StopCoroutine(checkOwnershipRoutine);
             checkOwnershipRoutine = CheckOwnershipRoutine();
             StartCoroutine(checkOwnershipRoutine);

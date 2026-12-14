@@ -5,6 +5,10 @@ using UnityEngine;
 // Même schéma que MachineReseau (TD2 B2) et la lampe (TD1 V-B2) :
 // le bouton appelle une méthode publique, qui envoie une demande au serveur par RPC ;
 // c'est le serveur qui agit (ici : Instantiate + Spawn).
+// Note (sujet v2) : le template (v2.1+) fournit aussi un NetworkInteractableSpawner
+// (Assets/VRMPAssets/Scripts/Network/NetworkInteractableSpawner) ; ce script en est
+// une version simplifiée déclenchée par un bouton (le spawner du template, lui, est un
+// distributeur qui recrée un objet dès que le précédent est retiré de son emplacement).
 public class CartonSpawner : NetworkBehaviour
 {
     [SerializeField] NetworkObject prefabCarton;   // Carton_Reseau (dans la liste des prefabs réseau)
