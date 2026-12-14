@@ -245,7 +245,7 @@ namespace XRMultiplayer
             {
                 Utils.Log($"{k_DebugPrepend}Project has not been linked to Unity Cloud." +
                                "\nThe VR Multiplayer Template utilizes Unity Gaming Services and must be linked to Unity Cloud." +
-                               "\nGo to <b>Settings -> Project Settings -> Services</b> and link your project.", 2);
+                               "\nGo to <b>Settings -> Project Settings -> Services</b> and link your project.", 1); // TP : avertissement, inutile en Host Local Room
             }
 #endif
 
