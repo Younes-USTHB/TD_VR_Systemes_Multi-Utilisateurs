@@ -1,5 +1,7 @@
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
 using XRMultiplayer;
 
 // TP1 - B1. Profil du joueur : chef d'atelier ou opérateur.
@@ -137,6 +139,31 @@ public class ProfilJoueur : NetworkBehaviour
             TrouverEtiquette();
             etiquetteNom?.DefinirSuffixe($" ({Nom(ProfilActuel.Value)})");
         }
+    }
+
+    // ---------------------------------------------------------------- B3
+    // Position du joueur vue par le serveur (la tête suit le casque, synchronisée par le template)
+    public Vector3 PositionJoueur => tete != null ? tete.position : transform.position;
+
+    // Appelé par le SERVEUR (ZoneReservee) : seul le PC du joueur peut déplacer son XR Origin,
+    // donc le serveur lui envoie l'ordre de revenir à l'entrée de la zone.
+    public void RenvoyerHorsZone(Vector3 position, Quaternion rotation, string zone)
+    {
+        if (IsServer) RenvoyerRpc(position, rotation, new FixedString128Bytes(zone));
+    }
+
+    [Rpc(SendTo.Owner)]
+    void RenvoyerRpc(Vector3 position, Quaternion rotation, FixedString128Bytes zone)
+    {
+        PlayerHudNotification.Instance?.ShowText($"Zone réservée au chef d'atelier : {zone}", 3f);
+        var teleport = FindAnyObjectByType<TeleportationProvider>();
+        if (teleport == null) return;
+        teleport.QueueTeleportRequest(new TeleportRequest
+        {
+            destinationPosition = position,
+            destinationRotation = rotation,
+            matchOrientation = MatchOrientation.TargetUpAndForward
+        });
     }
 
     public static string Nom(Profil profil) => profil switch
