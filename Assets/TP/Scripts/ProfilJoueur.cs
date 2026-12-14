@@ -141,6 +141,21 @@ public class ProfilJoueur : NetworkBehaviour
         }
     }
 
+    // ---------------------------------------------------------------- B4
+    // Serveur : le client clientId est-il chef d'atelier ? (sert aux actions réservées)
+    public static bool EstChef(ulong clientId)
+    {
+        var reseau = NetworkManager.Singleton;
+        if (reseau == null || !reseau.IsServer) return false;
+        if (!reseau.ConnectedClients.TryGetValue(clientId, out var client) || client.PlayerObject == null) return false;
+        var profil = client.PlayerObject.GetComponent<ProfilJoueur>();
+        return profil != null && profil.ProfilActuel.Value == Profil.ChefAtelier;
+    }
+
+    // Client : le joueur de CE PC est-il chef ? (confort uniquement, la règle reste au serveur)
+    public static bool LocalEstChef =>
+        Local != null && Local.ProfilActuel.Value == Profil.ChefAtelier;
+
     // ---------------------------------------------------------------- B3
     // Position du joueur vue par le serveur (la tête suit le casque, synchronisée par le template)
     public Vector3 PositionJoueur => tete != null ? tete.position : transform.position;
