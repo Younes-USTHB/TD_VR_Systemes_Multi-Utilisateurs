@@ -73,3 +73,7 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Scènes de récupération créées par Unity après un crash
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta
