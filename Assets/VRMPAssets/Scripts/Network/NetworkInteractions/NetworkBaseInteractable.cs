@@ -406,7 +406,7 @@ namespace XRMultiplayer
                 if (IsOwner)
                 {
                     m_IsInteracting.Value = true;
-                    NetworkObject.SetOwnershipLock(true);
+                    SetOwnershipLockSafe(true);
                 }
             }
         }
@@ -438,7 +438,7 @@ namespace XRMultiplayer
             if (IsOwner)
             {
                 m_IsInteracting.Value = false;
-                NetworkObject.SetOwnershipLock(false);
+                SetOwnershipLockSafe(false);
                 RelinquishOwnershipAfterTime();
             }
         }
@@ -446,8 +446,11 @@ namespace XRMultiplayer
         [Rpc(SendTo.Owner)]
         void ResetObjectToSessionOwnerRpc()
         {
-            if (NetworkObject.OwnerClientId != NetworkManager.Singleton.CurrentSessionOwner)
-                NetworkObject.ChangeOwnership(NetworkManager.Singleton.CurrentSessionOwner);
+            // En client-serveur, l'objet revient à l'hôte (le serveur).
+            ulong proprietaireParDefaut = ModeDistributedAuthority
+                ? NetworkManager.Singleton.CurrentSessionOwner
+                : NetworkManager.ServerClientId;
+            ChangeOwnershipSafe(proprietaireParDefaut);
         }
 
         /// <summary>
@@ -463,8 +466,8 @@ namespace XRMultiplayer
             // If we are not the owner and we are selecting the object, request to change ownership
             if (selected && OwnerClientId != clientId)
             {
-                NetworkObject.SetOwnershipLock(false);
-                NetworkObject.ChangeOwnership(clientId);
+                SetOwnershipLockSafe(false);
+                ChangeOwnershipSafe(clientId);
             }
 
             SelectNetworkedEventServer.Invoke(selected);
@@ -597,8 +600,50 @@ namespace XRMultiplayer
                     }
                 }
 
-                NetworkObject.SetOwnershipLock(m_IsInteracting.Value);
+                SetOwnershipLockSafe(m_IsInteracting.Value);
             }
+        }
+
+        // --- Correctif TP (mode client-serveur / Host Local Room) ---------------------
+        // Le template est écrit pour le mode Distributed Authority. En client-serveur :
+        //  - SetOwnershipLock est refusé par Netcode ("Ownership flags are a distributed
+        //    authority feature only!") -> erreur, et pause de l'éditeur si Error Pause est actif ;
+        //  - seul le serveur a le droit d'appeler ChangeOwnership.
+
+        /// <summary>True si la session tourne en Distributed Authority.</summary>
+        protected bool ModeDistributedAuthority =>
+            NetworkManager != null &&
+            NetworkManager.NetworkConfig.NetworkTopology == NetworkTopologyTypes.DistributedAuthority;
+
+        /// <summary>Verrou de propriété, appliqué seulement en Distributed Authority.</summary>
+        protected void SetOwnershipLockSafe(bool locked)
+        {
+            if (ModeDistributedAuthority)
+                NetworkObject.SetOwnershipLock(locked);
+        }
+
+        /// <summary>
+        /// Change le propriétaire : directement en Distributed Authority ou sur le serveur,
+        /// sinon en le demandant au serveur par RPC.
+        /// </summary>
+        public void ChangeOwnershipSafe(ulong clientId)
+        {
+            if (ModeDistributedAuthority || IsServer)
+            {
+                if (NetworkObject.OwnerClientId != clientId)
+                    NetworkObject.ChangeOwnership(clientId);
+            }
+            else
+            {
+                ChangeOwnershipServerRpc(clientId);
+            }
+        }
+
+        [Rpc(SendTo.Server)]
+        void ChangeOwnershipServerRpc(ulong clientId)
+        {
+            if (NetworkObject.OwnerClientId != clientId)
+                NetworkObject.ChangeOwnership(clientId);
         }
 
         /// <summary>
