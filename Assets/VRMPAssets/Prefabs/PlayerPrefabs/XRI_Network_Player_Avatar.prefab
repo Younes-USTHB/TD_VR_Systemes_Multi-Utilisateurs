@@ -1430,3 +1430,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54694fffbdc44edbb9656e85055e347e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProfilJoueur
+  ShowTopMostFoldoutHeaderGroup: 1
+  ProfilActuel:
+    m_InternalValue: 0
+  tete: {fileID: 7784919235243739335}
+  couleurChef: {r: 0.85, g: 0.1, b: 0.1, a: 1}
+  couleurOperateur: {r: 1, g: 0.8, b: 0.05, a: 1}

@@ -21,10 +21,20 @@ public class ProfilJoueur : NetworkBehaviour
     // Le ProfilJoueur du joueur de CE PC (pratique pour les boutons)
     public static ProfilJoueur Local { get; private set; }
 
+    [Header("B2 - Signe distinctif")]
+    [SerializeField, Tooltip("Tête de l'avatar : le casque de chantier y est accroché.")]
+    Transform tete;
+    [SerializeField] Color couleurChef = new(0.85f, 0.1f, 0.1f);       // casque rouge
+    [SerializeField] Color couleurOperateur = new(1f, 0.8f, 0.05f);    // casque jaune
+
+    Renderer casque;
+    PlayerNameTag etiquetteNom;
+
     public override void OnNetworkSpawn()
     {
         if (IsOwner) Local = this;
         ProfilActuel.OnValueChanged += ProfilChange;
+        AppliquerVisuel(ProfilActuel.Value);   // retardataire : on affiche tout de suite le profil courant
     }
 
     public override void OnNetworkDespawn()
@@ -76,10 +86,57 @@ public class ProfilJoueur : NetworkBehaviour
         PlayerHudNotification.Instance?.ShowText("Il y a déjà un chef d'atelier", 3f);
     }
 
+    // Appelé sur TOUS les PC quand la NetworkVariable change
     void ProfilChange(Profil ancien, Profil nouveau)
     {
         if (IsOwner)
             PlayerHudNotification.Instance?.ShowText($"Profil : {Nom(nouveau)}", 3f);
+        AppliquerVisuel(nouveau);
+    }
+
+    // B2 : casque de chantier coloré + profil dans l'étiquette de nom.
+    // Purement local : chaque PC le calcule à partir de la NetworkVariable reçue.
+    void AppliquerVisuel(Profil profil)
+    {
+        // Casque (pas sur son propre avatar : il gênerait la vue)
+        if (!IsOwner && tete != null)
+        {
+            if (casque == null) casque = CreerCasque();
+            casque.gameObject.SetActive(profil != Profil.Aucun);
+            casque.material.color = profil == Profil.ChefAtelier ? couleurChef : couleurOperateur;
+        }
+
+        // Étiquette de nom (elle peut ne pas exister encore : LateUpdate réessaie)
+        TrouverEtiquette();
+        etiquetteNom?.DefinirSuffixe(profil == Profil.Aucun ? "" : $" ({Nom(profil)})");
+    }
+
+    Renderer CreerCasque()
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        go.name = "CasqueChantier";
+        Destroy(go.GetComponent<Collider>());          // décor seulement, ne doit rien bloquer
+        go.transform.SetParent(tete, false);
+        go.transform.localPosition = new Vector3(0f, 0.11f, 0f);
+        go.transform.localScale = new Vector3(0.24f, 0.13f, 0.27f);
+        return go.GetComponent<Renderer>();
+    }
+
+    void TrouverEtiquette()
+    {
+        if (etiquetteNom != null) return;
+        foreach (var tag in FindObjectsByType<PlayerNameTag>(FindObjectsSortMode.None))
+            if (tag.playerId == OwnerClientId) { etiquetteNom = tag; break; }
+    }
+
+    void LateUpdate()
+    {
+        // L'étiquette de nom est créée par le template après le spawn : on la rattrape
+        if (IsSpawned && etiquetteNom == null && ProfilActuel.Value != Profil.Aucun)
+        {
+            TrouverEtiquette();
+            etiquetteNom?.DefinirSuffixe($" ({Nom(ProfilActuel.Value)})");
+        }
     }
 
     public static string Nom(Profil profil) => profil switch

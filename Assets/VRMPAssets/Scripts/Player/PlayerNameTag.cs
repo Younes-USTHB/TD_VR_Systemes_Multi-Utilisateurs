@@ -159,12 +159,25 @@ namespace XRMultiplayer
             m_ColoredImage.color = newColor;
         }
 
+        // TP1 - B2 : le profil (chef / opérateur) est ajouté après le nom
+        string m_NomBase = "";
+        string m_Suffixe = "";
+
         void UpdateName(string newName)
         {
             if (string.IsNullOrEmpty(newName)) return;
 
-            m_NameTagText.text = newName;
+            m_NomBase = newName;
+            m_NameTagText.text = m_NomBase + m_Suffixe;
             m_InitialsText.text = newName.Substring(0, 1);
+            UpdateNameTagSize();
+        }
+
+        /// <summary>TP1 - B2 : texte ajouté après le nom, par ex. " (Chef d'atelier)".</summary>
+        public void DefinirSuffixe(string suffixe)
+        {
+            m_Suffixe = suffixe ?? "";
+            m_NameTagText.text = m_NomBase + m_Suffixe;
             UpdateNameTagSize();
         }
 

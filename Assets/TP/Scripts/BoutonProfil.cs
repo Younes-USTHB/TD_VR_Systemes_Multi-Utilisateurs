@@ -23,6 +23,10 @@ public class BoutonProfil : MonoBehaviour
     void OnEnable() => interactable.selectEntered.AddListener(Appui);
     void OnDisable() => interactable.selectEntered.RemoveListener(Appui);
 
+    // Raccourci de test : en Play, clic droit sur ce composant > « Tester l'appui »
+    [ContextMenu("Tester l'appui")]
+    void TesterAppui() => Appui(null);
+
     void Appui(SelectEnterEventArgs args)
     {
         if (ProfilJoueur.Local == null)
